@@ -1,6 +1,9 @@
 package sysobj;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
+
 import system.Const;
 
 /**
@@ -88,6 +91,69 @@ public class AIPlayer extends Player {
 		System.out.println("AIPlayer.decideCard() returned null card selection.");
 		return null;
 	}
+	
+	/**
+	 * This card selection logic is designed to guide the AI through a selection
+	 * process to determine what the optimal play is. The order of priorities is
+	 * explained within: The method will select a card based on the current state
+	 * of the game (what is the last card played, how many cards does each player
+	 * have in their hand) and return it.
+	 * 
+	 * @return The card to be played.
+	 * @param lastPlayedCard The card that was last played on the previous turn.
+	 * @param oppPlyrCards How many cards the player opposite the AI has.
+	 * @param prvPlyrCards How many cards the player before the AI has.
+	 * @param nxtPlyrCards How many cards the player after the AI has.
+	 * */
+	public Card decideCard(
+			Card lastPlayedCard,
+			int oppPlyrCards,
+			int prvPlyrCards,
+			int nxtPlyrCards) {
+		
+		Rank rank;
+		boolean lastPlayedIsTwo = lastPlayedCard.getRank() == Rank.TWO;
+		
+		/* Order of priorities:
+		 * 
+		 * 1. Playing cards that force opponents to draw (4 if there is no 2 on 
+		 * the stack, otherwise, a 2)
+		 * 
+		 * 2. Playing cards that screw opponents by skipping turns/reversing turn
+		 * order: if the player opposite has <= 3 cards in hand, skip the next
+		 * player's turn. If the player who just played has <= 3 cards in hand,
+		 * reverse the turn order to make them play again.
+		 * 
+		 * 3. Playing cards that either change the suit to the dominant suit in
+		 * hand, or playing a card of the dominant suit in hand, in that order.
+		 * 
+		 * 4. If none of the above is true, and an eight is available, play it 
+		 * and change the suit to the dominant suit in hand, if there is one.
+		 * 
+		 * 5. If none of the above is true, play any card.
+		 */
+		
+		
+		/* The card is a legal card selection target if the card in hand matches
+		 * the last played card on the stack.
+		 */
+		
+		// This is a little inefficient with the use of matches()
+		for (Card card : hand) {
+			rank = card.getRank();
+			
+			if (rank == Rank.FOUR && card.matches(lastPlayedCard)) {
+				return card;
+							
+			} else if (rank == Rank.TWO && lastPlayedIsTwo && card.matches(lastPlayedCard)) {
+				return card;
+			
+			}
+		}
+		
+		// Shouldn't get to this point, game ends when no cards in hand.
+		return null;
+	}
 
 	/**
 	 * When the AI player plays an 8, they must decide a suit for the 8. Right now,
@@ -108,5 +174,39 @@ public class AIPlayer extends Player {
 		default: System.out.println("AIPlayer.chooseSuit() reached default case."); return null;
 		}
 	}
+	
+	/**
+	 * Find the dominant suit in hand. If there is none, pick one at random.
+	 * 
+	 * @return The dominant suit.
+	 */
+	public Suit findDominantSuit() {
+		Suit retSuit = null;
+		int count = 0;
+		Map<Suit, Integer> freqMap = new HashMap<>();
 
+		for (Card card : hand) {
+			Suit suit = card.getSuit();
+			
+			/* If the suit doesn't exist in the map yet, insert it. Otherwise, 
+			 * need to increase the amt of times we've seen that suit. */
+			if (!freqMap.containsKey(suit)) {
+				freqMap.put(retSuit, 1);
+			} else {
+				int newCount = freqMap.get(suit);
+				freqMap.put(suit, newCount);
+			}
+		}
+		
+		for (Suit suit : freqMap.keySet()) {
+			int temp = freqMap.get(suit);
+			if (freqMap.get(suit) > count) {
+				retSuit = suit;
+				count = temp;
+			}
+		}
+		
+		return retSuit;
+	}
+	
 }

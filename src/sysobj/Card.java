@@ -249,5 +249,16 @@ public class Card extends JButton {
 		Suit suit = Suit.valueOf(parts[1]);
 		return new Card(rank, suit);
 	}
+	
+	/**
+	 * Matches the this card with some passed card and returns true if either
+	 * the suit or the rank match.
+	 * 
+	 * @return True or false, indicating the cards match in suit/rank or not.
+	 * @param toMatch The card to match against.
+	 */
+	public boolean matches(Card toMatch) { 
+		return this.suit == toMatch.getSuit() || this.rank == toMatch.getRank();
+	}
 
 }
