@@ -6,8 +6,10 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Vector;
+
 import sysobj.AIPlayer;
 import sysobj.Card;
+import sysobj.Difficulty;
 import sysobj.Player;
 import sysobj.Rank;
 import sysobj.Suit;
@@ -19,44 +21,47 @@ import sysobj.Suit;
  * */
 public class GameModel {
 
-    /** The list of all players currently in the game. */
-    private Vector<Player> players;
+	/** The list of all players currently in the game. */
+	private Vector<Player> players;
 
-    /** The list of names assigned to AI-controlled players. */
-    private Vector<String> aiNames;
+	/** The list of names assigned to AI-controlled players. */
+	private Vector<String> aiNames;
 
-    /** The library of all remaining cards in the draw pile. */
-    private Vector<Card> library;
+	/** The library of all remaining cards in the draw pile. */
+	private Vector<Card> library;
 
-    /** The pile of cards that have been played so far. */
-    private Vector<Card> playedCards;
+	/** The pile of cards that have been played so far. */
+	private Vector<Card> playedCards;
 
-    /** The player whose turn it is currently. */
-    private Player activePlayer;
+	/** The player whose turn it is currently. */
+	private Player activePlayer;
 
-    /** The list of players who have won the game (for multi-winner modes). */
-    private Vector<Player> pGameWinner;
+	/** The list of players who have won the game (for multi-winner modes). */
+	private Vector<Player> pGameWinner;
 
-    /** The player who won the current or most recent round. */
-    private Player pRoundWinner;
+	/** The player who won the current or most recent round. */
+	private Player pRoundWinner;
 
-    /** Flag indicating if the turn order is currently reversed. */
-    private boolean isTurnOrderReversed;
+	/** Flag indicating if the turn order is currently reversed. */
+	private boolean isTurnOrderReversed;
 
-    /** Flag indicating if a game is actively running. */
-    private boolean isGameRunning;
+	/** Flag indicating if a game is actively running. */
+	private boolean isGameRunning;
 
-    /** 
-     * Flag indicating whether a card redirection effect is active.
-     * Typically used when a card changes who draws or plays next.
-     */
-    private boolean cardRedirection;
+	/** 
+	 * Flag indicating whether a card redirection effect is active.
+	 * Typically used when a card changes who draws or plays next.
+	 */
+	private boolean cardRedirection;
 
-    /** The index of the current player's turn in the `players` list. */
-    private int currentTurn;
+	/** The index of the current player's turn in the `players` list. */
+	private int currentTurn;
 
-    /** Tracks how many "Two" cards have been played consecutively (for draw stacking). */
-    private int numTwosPlayed;
+	/** Tracks how many "Two" cards have been played consecutively (for draw stacking). */
+	private int numTwosPlayed;
+	
+	/** AI difficulty */
+	private Difficulty aiDifficulty;
 
 
 	/* -------------------- Constructors -------------------- */
@@ -544,7 +549,7 @@ public class GameModel {
 		if (activePlayer.isHuman()) {
 			// do nothing, handled by the controller
 		} else {
-			Suit s = ((AIPlayer) activePlayer).chooseSuit();
+			Suit s = ((AIPlayer) activePlayer).chooseSuit(aiDifficulty);
 			getLastPlayedCard().setSuit(s);
 			System.out.println(activePlayer.getName() + " decided to change the suit to " + s.toString());
 		}
@@ -689,6 +694,41 @@ public class GameModel {
 		}
 
 		return players.get(nextTurn);
+	}
+
+	/**
+	 * Finds returns the player at the 'adjacency' to fromPlayer. For instance,
+	 * returns the player who went previous to the active player if the adjacency
+	 * is PREV_PLR.
+	 * 
+	 * @return the adjacent player.
+	 * @param fromPlayer - The player we are determining adjacency from.
+	 * @param adjacency - Either Next, Previous, or Opposite.
+	 */
+	public Player findAdjacentPlayer(Player fromPlayer, int adjacency) {
+		int fromPlayerIdx = currentTurn;
+		int numPlayers = players.size();
+		int playerIdx = 0;
+		
+		switch (adjacency) {
+
+		case Const.NEXT_PLYR:
+		    playerIdx = (fromPlayerIdx + (isTurnOrderReversed ? -1 : 1) + numPlayers) % numPlayers;
+		    break;
+
+		case Const.PREV_PLYR:
+		    playerIdx = (fromPlayerIdx + (isTurnOrderReversed ? 1 : -1) + numPlayers) % numPlayers;
+		    break;
+
+		case Const.OPP_PLYR:
+		    playerIdx = (fromPlayerIdx + 2) % numPlayers;
+		    break;
+
+		default:
+		    System.out.println("Invalid adjacency: findAdjacentPlayer().");
+		}
+			
+		return players.get(playerIdx);	
 	}
 
 	/**
@@ -954,6 +994,14 @@ public class GameModel {
 			}
 		}
 		return null;
+	}
+	
+	public Difficulty getDifficulty() {
+		return this.aiDifficulty;
+	}
+	
+	public void setDifficulty (Difficulty difficulty) {
+		this.aiDifficulty = difficulty;
 	}
 
 	/**

@@ -110,10 +110,10 @@ public class AIPlayer extends Player {
 			int oppPlyrCards,
 			int prvPlyrCards,
 			int nxtPlyrCards) {
-		
+
 		Rank rank;
 		boolean lastPlayedIsTwo = lastPlayedCard.getRank() == Rank.TWO;
-		
+
 		/* Order of priorities:
 		 * 
 		 * 1. Playing cards that force opponents to draw (4 if there is no 2 on 
@@ -131,27 +131,50 @@ public class AIPlayer extends Player {
 		 * and change the suit to the dominant suit in hand, if there is one.
 		 * 
 		 * 5. If none of the above is true, play any card.
+		 * 
+		 * This could be optimized for difficulty by taking into account penalty
+		 * points so AI won't play cards that would result in them taking penalty
 		 */
-		
-		
-		/* The card is a legal card selection target if the card in hand matches
-		 * the last played card on the stack.
-		 */
-		
+
 		// This is a little inefficient with the use of matches()
+		System.out.printf("Hand: ");
 		for (Card card : hand) {
+			System.out.print(card.getRank() + " of " + card.getSuit() + ", ");
 			rank = card.getRank();
-			
-			if (rank == Rank.FOUR && card.matches(lastPlayedCard)) {
-				return card;
-							
-			} else if (rank == Rank.TWO && lastPlayedIsTwo && card.matches(lastPlayedCard)) {
-				return card;
-			
+
+			if (card.matches(lastPlayedCard)) {
+				if (rank == Rank.FOUR) {
+					// Prioritize playing a four
+					return card;
+
+				} else if (rank == Rank.TWO && lastPlayedIsTwo) {
+					// Always play a two on top of a two
+					return card;
+
+				} else if (rank == Rank.ACE && prvPlyrCards <= Const.SMALL_HAND) {
+					// Make prev. player play again if they have few cards in hand
+					return card;
+
+				} else if (rank == Rank.QUEEN && oppPlyrCards <= Const.SMALL_HAND) {
+					// Skip the next player's turn if the opposite player has few cards
+					return card;
+
+				} else if (rank == Rank.EIGHT) {
+					return card;
+					
+				} else {
+					// Any other card
+					return card;
+				}
+				
+			} else {
+				// Card would be an illegal play
+				continue;
 			}
 		}
-		
-		// Shouldn't get to this point, game ends when no cards in hand.
+		System.out.println("decideCard is returning NULL.");
+
+		// Player didn't have any legal cards in hand, this shouldn't be reached
 		return null;
 	}
 
@@ -163,16 +186,49 @@ public class AIPlayer extends Player {
 	 * @return Suit The suit that they are changing the 8 to.
 	 * @since 23
 	 */
-	public Suit chooseSuit() {
-		Random r = new Random();
-		int choice = r.nextInt(4);
-		switch (choice) {
-		case 0: return Suit.CLUBS;
-		case 1: return Suit.DIAMONDS;
-		case 2: return Suit.HEARTS;
-		case 3: return Suit.SPADES;
-		default: System.out.println("AIPlayer.chooseSuit() reached default case."); return null;
+	public Suit chooseSuit(Difficulty difficulty) {
+		if (difficulty == Difficulty.EASY) {
+			Random r = new Random();
+			int choice = r.nextInt(4);
+			switch (choice) {
+			case 0: return Suit.CLUBS;
+			case 1: return Suit.DIAMONDS;
+			case 2: return Suit.HEARTS;
+			case 3: return Suit.SPADES;
+			default: System.out.println("AIPlayer.chooseSuit() reached default case."); return null;
+			}
+		} else if (difficulty == Difficulty.HARD) {
+			// Choose the suit that appears most in-hand
+			Map<Suit, Integer> suitOccurrences = new HashMap<>();
+			int maxOcc = 0;
+			Suit retSuit = null;
+			
+			// Fill the map
+			for (Card c : hand) {
+				Suit suit = c.getSuit();
+				if (suitOccurrences.containsKey(suit)) {
+					// increase count for suit
+					int occ = suitOccurrences.get(suit);
+					suitOccurrences.put(suit, ++occ);
+				} else {
+					// add the suit
+					suitOccurrences.put(suit, 0);
+				}
+			}
+			
+			// Find the suit that occurs most in the map
+			for (Suit suit : suitOccurrences.keySet()) {
+				if (suitOccurrences.get(suit) >= maxOcc) {
+					retSuit = suit;
+				}
+			}
+			
+			return retSuit;
 		}
+		
+		// Something went horribly wrong
+		System.out.println("chooseSuit() is returning NULL.");
+		return null;
 	}
 	
 	/**

@@ -80,6 +80,19 @@ public class Const {
 	/** Represents the pass action. Default value is {@value}. */
 	public static final int PASS = 3;
 	
+	/** The next player in turn order*/
+	public static final int NEXT_PLYR = 0;
+	
+	/** The previous player in turn order*/
+	public static final int PREV_PLYR = 1;
+	
+	/** The opposite player in turn order*/
+	public static final int OPP_PLYR = 2;
+	
+	/** The number of cards in hand a player can have before the AI starts trying
+	 * to play in a way that would make them take another turn */
+	public static final int SMALL_HAND = 4;
+	
 	/**
 	 * Default constructor
 	 */

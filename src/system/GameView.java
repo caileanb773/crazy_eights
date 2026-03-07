@@ -154,6 +154,15 @@ public class GameView extends JFrame {
 
 	/** Chat send button (for sending chat messages) */
 	private JButton chatSend;
+	
+	/** Menu for difficulty options */
+	private JMenu difficulty;
+	
+	/** Easy difficulty */
+	private JMenuItem easy;
+	
+	/** Hard difficulty */
+	private JMenuItem hard;
 
 	
 	/* ---------- Miscellaneous ---------- */
@@ -518,6 +527,20 @@ public class GameView extends JFrame {
 
 		mRules = new JMenuItem(translatable.getString("rules"));
 		mRules.setEnabled(true);
+		
+		difficulty = new JMenu("AI Difficulty TESTING");
+		easy = new JMenuItem("Easy");
+		hard = new JMenuItem("Hard");
+		easy.setEnabled(false);
+		hard.setEnabled(true);
+		
+		easy.addActionListener(e -> {
+			
+		});
+		
+		hard.addActionListener(e -> {
+			
+		});
 
 		/* ----- SUBMENUS ----- */
 
@@ -542,12 +565,15 @@ public class GameView extends JFrame {
 		mOptions.add(musicToggle);
 		mOptions.add(langSelect);
 		mOptions.add(mRules);
+		mOptions.add(difficulty);
 		langSelect.add(langEng);
 		langSelect.add(langFr);
 		mStartGame.add(mSinglePlayer);
 		mStartGame.add(mHostGame);
 		mStartGame.add(mJoinGame);
 		mStartGame.add(mDisconnect);
+		difficulty.add(easy);
+		difficulty.add(hard);
 
 		// Add menu items
 		mBar.add(mStartGame);
@@ -573,7 +599,6 @@ public class GameView extends JFrame {
 		gui.setJMenuBar(mBar);
 		gui.pack();
 		gui.setLocationRelativeTo(null);
-
 	}
 
 	/**
@@ -1785,6 +1810,11 @@ public class GameView extends JFrame {
 	public boolean getMusicStatus() {
 		return musicToggle.isSelected();
 	}
+	
+	public void switchDifficulty(boolean isEasyDifficulty) {
+		hard.setEnabled(isEasyDifficulty);
+		easy.setEnabled(!isEasyDifficulty);
+	}
 
 
 	/* ----------------------------------------------------------- */
@@ -1799,6 +1829,14 @@ public class GameView extends JFrame {
 	 */
 	public void setPackCalls(int i) {
 		this.packCalls = i;
+	}
+	
+	public void setEasyDifficultyActionListener(ActionListener listener) {
+		easy.addActionListener(listener);
+	}
+	
+	public void setHardDifficultyActionListener(ActionListener listener) {
+		hard.addActionListener(listener);
 	}
 
 	/**

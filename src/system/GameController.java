@@ -19,6 +19,7 @@ import javax.swing.JTextField;
 import javax.swing.Timer;
 import sysobj.AIPlayer;
 import sysobj.Card;
+import sysobj.Difficulty;
 import sysobj.Player;
 import sysobj.Rank;
 import sysobj.Suit;
@@ -49,6 +50,7 @@ public class GameController implements GameControllerListener {
 
 	/** The selected game mode (e.g., single-player or multiplayer). */
 	private int gameMode;
+	
 
 
 	/**
@@ -66,6 +68,7 @@ public class GameController implements GameControllerListener {
 		view = v;
 		playerName = "defaultName";
 		gameMode = Const.SINGLE_PLAYER;
+		model.setDifficulty(Difficulty.EASY);
 	}
 
 
@@ -720,8 +723,10 @@ public class GameController implements GameControllerListener {
 	 * @since 23
 	 */
 	public void launchGame() {
-		view.drawSplash();
+		//view.drawSplash();
 		view.drawMainWindow();
+		view.setEasyDifficultyActionListener(new EasyDifficultyListener());
+		view.setHardDifficultyActionListener(new HardDifficultyListener());
 		view.setSinglePlayerListener(new SinglePlayerListener());
 		view.setMultiPlayerListener(new MultiPlayerListener());
 		view.setJoinGameListener(new JoinGameListener());
@@ -902,7 +907,19 @@ public class GameController implements GameControllerListener {
 				System.out.println(AIPlayer.getName() + " is passing their turn.");
 				return;
 			case Const.PLAY:
-				cardToPlay = AIPlayer.decideCard(lastPlayedCard);
+				
+				if (model.getDifficulty() == Difficulty.EASY) {
+					cardToPlay = AIPlayer.decideCard(lastPlayedCard);
+					
+				} else if (model.getDifficulty() == Difficulty.HARD) {
+					int next = model.findAdjacentPlayer(AIPlayer, Const.NEXT_PLYR).getHandSize();	
+					int prev = model.findAdjacentPlayer(AIPlayer, Const.PREV_PLYR).getHandSize();	
+					int opp = model.findAdjacentPlayer(AIPlayer, Const.OPP_PLYR).getHandSize();					
+
+					cardToPlay = AIPlayer.decideCard(lastPlayedCard,
+							opp, prev, next); // opp, prev, next
+				}				
+								
 				if (model.playCard(cardToPlay)) {
 					processConsoleMsg(playerName, "playCard", cardToPlay.toString());
 					handleCardActions(cardToPlay);
@@ -1469,6 +1486,22 @@ public class GameController implements GameControllerListener {
 					}
 				}
 			}
+		}
+	}
+	
+	private class EasyDifficultyListener implements ActionListener {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			view.switchDifficulty(true);
+			model.setDifficulty(Difficulty.EASY);
+		}
+	}
+	
+	private class HardDifficultyListener implements ActionListener {
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			view.switchDifficulty(false);
+			model.setDifficulty(Difficulty.HARD);
 		}
 	}
 
