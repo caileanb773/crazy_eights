@@ -199,7 +199,7 @@ public class GameModel {
 
 		for (Player p : players) {
 			for (int i = 0; i < numCards; i++) {
-				p.addCardToHand(library.removeLast());
+				p.addCardToHand(library.remove(library.size() -1));
 			}
 		}
 	}
@@ -243,8 +243,8 @@ public class GameModel {
 	public String getAIPlayerName() {
 		String name;
 		Collections.shuffle(aiNames);
-		name = aiNames.getLast();
-		aiNames.removeLast();
+		name = aiNames.get(aiNames.size() -1);
+		aiNames.remove(aiNames.size() -1);
 		return "AI " + name.toUpperCase();
 	}
 
@@ -274,7 +274,7 @@ public class GameModel {
 		dealCards(Const.DEFAULT_HAND_SIZE);
 
 		// Flip the top card of the library into the played cards zone
-		playedCards.add(library.removeLast());
+		playedCards.add(library.remove(library.size() -1));
 
 		// Edge case where the first card flipped in a round is a two
 		if (getLastPlayedCard().getRank() == Rank.TWO) {
@@ -305,7 +305,7 @@ public class GameModel {
 		/* Remove and reserve the top card of the played cards pile, then add all
 		 * remaining cards to the deck. Clear the played cards, then add back
 		 * the top card, then shuffle the deck. */
-		Card topCard = playedCards.removeLast();
+		Card topCard = playedCards.remove(playedCards.size() -1);
 		library.addAll(playedCards);
 		playedCards.clear();
 		shuffleDeck();
@@ -369,7 +369,7 @@ public class GameModel {
 			return false;
 		}
 
-		Card lastPlayedCard = playedCards.getLast();
+		Card lastPlayedCard = playedCards.get(playedCards.size() -1);
 		Rank cardRank = card.getRank();
 		if (cardRank == Rank.EIGHT
 				|| cardRank == lastPlayedCard.getRank()
@@ -421,7 +421,7 @@ public class GameModel {
 
 		// DEBUG: this might be where that weird hand size bug is coming from
 		if (activePlayer.getHandSize() < Const.MAX_HAND_SIZE) {
-			Card drawnCard = library.removeLast();
+			Card drawnCard = library.remove(library.size() -1);
 			activePlayer.addCardToHand(drawnCard);
 			System.out.println(activePlayer.getName() + " drew a " + drawnCard.toString());
 		} else {
@@ -463,10 +463,10 @@ public class GameModel {
 
 			// if the passive player has room in their hand, force them to draw. else, the active player must draw
 			if (passivePlayer.getHandSize() < Const.MAX_HAND_SIZE) {
-				passivePlayer.addCardToHand(library.removeLast());
+				passivePlayer.addCardToHand(library.remove(library.size() -1));
 				System.out.println(passivePlayer.getName() + " was forced to draw a card!");
 			} else if (activePlayer.getHandSize() < Const.MAX_HAND_SIZE){
-				activePlayer.addCardToHand(library.removeLast());
+				activePlayer.addCardToHand(library.remove(library.size() -1));
 				System.out.println("Card redirection occurred!");
 				cardRedirection = true;
 			} else {
@@ -813,7 +813,7 @@ public class GameModel {
 	 * @since 23
 	 */
 	public Card getLastPlayedCard() {
-		return this.playedCards.getLast();
+		return this.playedCards.get(playedCards.size() -1);
 	}
 
 	/**

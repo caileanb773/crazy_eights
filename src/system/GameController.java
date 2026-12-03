@@ -772,7 +772,7 @@ public class GameController implements GameControllerListener {
 			view.displayCardsInHand(p);
 		}
 		refreshListenersInPlayerHand(model.getActivePlayer());
-		view.displayLastPlayedCard(playedCards.getLast());
+		view.displayLastPlayedCard(playedCards.get(playedCards.size() -1));
 
 		if (gameMode == Const.MULTI_PLAYER && server != null) {
 			server.requestViewRefresh(players, model.getLastPlayedCard(), turnOrderDir);

@@ -528,7 +528,7 @@ public class GameView extends JFrame {
 		mRules = new JMenuItem(translatable.getString("rules"));
 		mRules.setEnabled(true);
 		
-		difficulty = new JMenu("AI Difficulty TESTING");
+		difficulty = new JMenu("AI Difficulty");
 		easy = new JMenuItem("Easy");
 		hard = new JMenuItem("Hard");
 		easy.setEnabled(false);
@@ -846,7 +846,7 @@ public class GameView extends JFrame {
 		}
 
 		// last card in hand is displayed as a full card image
-		Card lastCard = newHand.getLast();
+		Card lastCard = newHand.get(newHand.size() - 1);
 		lastCard.setBorder(null);
 		lastCard.fetchCardImg(false, false, false);
 		playerSouthCards.add(lastCard);
